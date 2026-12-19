@@ -1,0 +1,154 @@
+<title>子单信号使用流程</title>
+<style>
+/* 布局：单栏文档，流程图居中，下面是对照表和说明 */
+:root{--bg:#f7f8fa;--panel:#ffffff;--fg:#1c2430;--muted:#5d6878;--line:#c9d0da;--accent:#0f6e8c;--accent-soft:#e2f1f5;--warn:#a3541a;
+  --sans:"PingFang SC","Noto Sans SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161c;--panel:#1a2028;--fg:#e6eaf0;--muted:#9aa5b4;--line:#38424f;--accent:#5cc0dc;--accent-soft:#17323b;--warn:#e0995c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12161c;--panel:#1a2028;--fg:#e6eaf0;--muted:#9aa5b4;--line:#38424f;--accent:#5cc0dc;--accent-soft:#17323b;--warn:#e0995c;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.7}
+.wrap{max-width:980px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+h1{font-size:24px;margin:0;line-height:1.3;text-wrap:balance}
+h2{font-size:17px;margin:0 0 10px}
+p{margin:0;max-width:44em}
+.lead{color:var(--muted)}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;min-width:820px;height:auto;color:var(--fg);font-family:var(--sans)}
+figcaption{color:var(--muted);font-size:13px;margin-top:10px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:13px}
+ul{margin:0;padding-left:1.2em;max-width:46em}
+li{margin:4px 0}
+b.k{color:var(--accent)}
+</style>
+<div class="wrap">
+<header>
+<h1>子单信号使用流程</h1>
+<p class="lead">调度算法决定这一段要做多少量，信号只决定这一段里怎么做：挂、吃、还是等。</p>
+</header>
+
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 960 730" role="img" aria-label="流程图：母单经调度算法拆成子单；子单决策结合信号在挂单、吃单、等待之间选择；挂出后随盘面更新重新判断；成交回报更新进度并记录下来用于校准信号。">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+<marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker>
+</defs>
+<g fill="none" stroke="currentColor" stroke-width="1.3">
+<!-- main boxes -->
+<rect x="200" y="20" width="300" height="60" rx="4" fill="var(--panel)"/>
+<rect x="200" y="120" width="300" height="70" rx="4" fill="var(--panel)"/>
+<rect x="200" y="250" width="300" height="80" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+<rect x="30" y="400" width="200" height="70" rx="4" fill="var(--panel)"/>
+<rect x="250" y="400" width="200" height="70" rx="4" fill="var(--panel)"/>
+<rect x="470" y="400" width="200" height="70" rx="4" fill="var(--panel)"/>
+<rect x="30" y="530" width="200" height="70" rx="4" fill="var(--panel)"/>
+<rect x="200" y="650" width="300" height="60" rx="4" fill="var(--panel)"/>
+<!-- signal + record -->
+<rect x="710" y="120" width="230" height="210" rx="4" fill="var(--panel)" stroke="var(--accent)" stroke-width="2"/>
+<rect x="710" y="650" width="230" height="60" rx="4" fill="var(--panel)"/>
+<!-- arrows -->
+<line x1="350" y1="80" x2="350" y2="120" marker-end="url(#ar)"/>
+<line x1="350" y1="190" x2="350" y2="250" marker-end="url(#ar)"/>
+<line x1="710" y1="290" x2="500" y2="290" stroke="var(--accent)" stroke-width="2" marker-end="url(#ara)"/>
+<polyline points="280,330 280,365 130,365 130,400" marker-end="url(#ar)"/>
+<line x1="350" y1="330" x2="350" y2="400" marker-end="url(#ar)"/>
+<polyline points="420,330 420,365 570,365 570,400" marker-end="url(#ar)"/>
+<line x1="130" y1="470" x2="130" y2="530" marker-end="url(#ar)"/>
+<polyline points="230,565 320,565 320,470" marker-end="url(#ar)"/>
+<line x1="380" y1="470" x2="380" y2="650" marker-end="url(#ar)"/>
+<polyline points="130,600 130,695 200,695" marker-end="url(#ar)"/>
+<polyline points="200,665 15,665 15,155 200,155" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+<line x1="500" y1="680" x2="710" y2="680" marker-end="url(#ar)"/>
+<line x1="825" y1="650" x2="825" y2="330" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+</g>
+<g fill="currentColor" font-size="14" font-weight="600" text-anchor="middle">
+<text x="350" y="46">母单</text>
+<text x="350" y="148">调度算法（VWAP / IS / 其他）</text>
+<text x="350" y="280">子单决策</text>
+<text x="130" y="430">挂 near touch（队尾）</text>
+<text x="350" y="430">吃 far touch</text>
+<text x="570" y="430">等，暂不下单</text>
+<text x="130" y="560">挂出后监控</text>
+<text x="350" y="676">成交回报</text>
+<text x="825" y="146" fill="var(--accent)">信号</text>
+<text x="825" y="676">成交记录</text>
+</g>
+<g fill="var(--muted)" font-size="12" text-anchor="middle">
+<text x="350" y="66">方向 · 总量 · 时间窗 · 基准</text>
+<text x="350" y="170">每个时间段：目标量 · 允许超前/落后的范围</text>
+<text x="350" y="302">比较三种做法的预期成本，选最低的</text>
+<text x="350" y="320">每次盘面更新都重算</text>
+<text x="130" y="452">等别人来成交，省价差</text>
+<text x="350" y="452">立刻成交，付价差</text>
+<text x="570" y="452">下次盘面更新再判断</text>
+<text x="130" y="582">盘面每更新一次重新判断</text>
+<text x="350" y="696">数量 · 价格 · 时间</text>
+<text x="825" y="696">预测 · 实际等待 · 成交后价格变动</text>
+</g>
+<g fill="var(--muted)" font-size="12">
+<text x="724" y="172">输入（实盘只有 L2）：</text>
+<text x="724" y="192">盘口 · 成交 · 队列速率</text>
+<text x="724" y="222">输出（未来 30 秒）：</text>
+<text x="724" y="242">· 成交概率</text>
+<text x="724" y="262">· 走开概率</text>
+<text x="724" y="282">· 成交后的不利价格变动</text>
+<text x="724" y="312">每次盘面更新刷新</text>
+</g>
+<g fill="currentColor" font-size="12">
+<text x="358" y="224">本段子单：数量 · 截止时间 · 进度偏差</text>
+<text x="605" y="282" text-anchor="middle" fill="var(--accent)">概率 + 成本估计</text>
+<text x="205" y="358" text-anchor="middle">走开概率低</text>
+<text x="358" y="388">走开概率高</text>
+<text x="497" y="358" text-anchor="middle">进度超前 / 不利变动大</text>
+<text x="238" y="556">走开概率升高</text>
+<text x="238" y="584">或到截止时间：</text>
+<text x="238" y="602">撤单改吃</text>
+<text x="388" y="560">成交</text>
+<text x="138" y="640">成交</text>
+<text x="24" y="145">更新进度偏差</text>
+<text x="605" y="672" text-anchor="middle">每笔都记</text>
+<text x="833" y="495">每日校准</text>
+<text x="833" y="513">（历史 L3 训练）</text>
+</g>
+</svg>
+</div>
+<figcaption>实线是每次盘面更新都会走的路径；虚线是较慢的回路：成交量回到调度算法（分钟级），成交记录回到信号模型（每日）。蓝色部分是新加的，其余是现有流程。</figcaption>
+</figure>
+
+<section>
+<h2>信号读数对应什么动作</h2>
+<div class="tbl">
+<table>
+<thead><tr><th>情况（以买单为例）</th><th>信号读数</th><th>进度落后时</th><th>进度正常或超前时</th></tr></thead>
+<tbody>
+<tr><td>价格往 far touch 走（上涨）</td><td>走开概率高</td><td>提高吃单比例，现在吃比等会儿追便宜</td><td>可以不追，等价格回来；到截止时间再吃</td></tr>
+<tr><td>价格往 near touch 走（下跌）</td><td>成交概率高，成交后不利变动大</td><td>挂，但控制单笔数量</td><td>减少挂单量或暂时不挂，避免成交在还会继续变好的价格上</td></tr>
+<tr><td>盘面平稳</td><td>走开概率低，不利变动小</td><td>挂队尾；临近截止时间改吃</td><td>挂队尾</td></tr>
+<tr><td>已挂出，盘面变化</td><td>走开概率从低变高</td><td>撤单改吃</td><td>撤单，回到“等”</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>几条边界</h2>
+<ul>
+<li><b class="k">信号不改总量和时间窗。</b>这一段做多少仍由调度算法定。信号只在调度算法允许的超前/落后范围内移动成交时点，并调整挂和吃的比例。</li>
+<li><b class="k">截止时间优先。</b>到了这一段的截止时间、进度落后超出允许范围，不管信号怎么说都吃单补齐。</li>
+<li><b class="k">比较的是成本，不是概率。</b>挂的预期成本 = 成交时的不利变动 × 成交概率 + 落空后追价的成本 × 走开概率；吃的成本 = 半个价差加穿档成本。哪个低选哪个。</li>
+<li><b class="k">不同算法给的范围不同。</b>VWAP 对进度偏差容忍小，信号能动的空间窄；IS 类算法本身就在权衡等待风险，信号可以直接进它的成本项。</li>
+</ul>
+</section>
+
+<section>
+<h2>还没有的部分</h2>
+<ul>
+<li>落空后追价的成本：还没量过，是决定“挂比吃便宜多少”的关键数字。</li>
+<li>允许超前/落后的范围：需要你们按算法给定。</li>
+<li>成交记录回流：需要真实成交数据，样例数据做不了。</li>
+</ul>
+</section>
+</div>
