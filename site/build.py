@@ -103,6 +103,18 @@ pre.mermaid{font-family:inherit;max-height:none;background:var(--panel);text-ali
 .cb{margin:1.1rem 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--cbg)}
 .cb .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 8px 5px 16px;background:var(--chead);border-bottom:1px solid var(--line);font:12px/1.6 var(--mono);color:var(--muted)}
 .cb .copy{position:static;opacity:1;background:var(--bg);font-family:inherit}
+.cb .tog{display:flex;align-items:center;gap:8px;min-width:0;border:0;background:none;color:inherit;font:inherit;padding:2px 0;text-align:left}
+button.tog{cursor:pointer}
+button.tog:hover .fn,button.tog:hover .chev{color:var(--accent)}
+button.tog:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.cb .chev{flex:none;width:10px;height:10px;transition:transform .15s;transform:rotate(90deg)}
+.cb.closed .chev{transform:none}
+.cb .fn{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cb .meta{flex:none;white-space:nowrap}
+.cb.closed .bar{border-bottom:0}
+.cb.closed>.highlight,.cb.closed>pre{display:none}
+.highlight .filename{display:none}
+@media (prefers-reduced-motion:reduce){.cb .chev{transition:none}}
 .highlight .k,.highlight .kn,.highlight .kd,.highlight .kc,.highlight .kr,.highlight .kp,.highlight .kt,.highlight .ow{color:var(--kw)}
 .highlight .s,.highlight .s1,.highlight .s2,.highlight .sa,.highlight .sb,.highlight .sc,.highlight .dl,.highlight .se,.highlight .sh,.highlight .si,.highlight .sx,.highlight .sr,.highlight .ss{color:var(--st)}
 .highlight .sd{color:var(--st);font-style:italic}
@@ -154,7 +166,14 @@ function enhance(root){
     var n=c.textContent.replace(/\n+$/,'').split('\n').length;
     host.parentNode.insertBefore(w,host);
     var bar=document.createElement('div');bar.className='bar';
-    var l=document.createElement('span');l.textContent=(m?(langs[m[1]]||m[1]):'代码')+' · '+n+' 行';
+    var fn=host.querySelector?host.querySelector('.filename'):null,fold=n>15||!!fn;
+    var l=document.createElement(fold?'button':'span');l.className='tog';
+    var meta=(m?(langs[m[1]]||m[1]):'代码')+' · '+n+' 行';
+    if(fold){l.type='button';l.innerHTML='<svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      w.classList.add('closed');l.setAttribute('aria-expanded','false');
+      l.onclick=function(){var shut=w.classList.toggle('closed');l.setAttribute('aria-expanded',shut?'false':'true')}}
+    if(fn){var f=document.createElement('span');f.className='fn';f.textContent=fn.textContent;l.appendChild(f)}
+    var mt=document.createElement('span');mt.className='meta';mt.textContent=meta;l.appendChild(mt);
     bar.appendChild(l);bar.appendChild(button('复制',function(){return c.textContent}));
     w.appendChild(bar);w.appendChild(host);
   });
