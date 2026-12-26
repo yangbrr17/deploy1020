@@ -27,6 +27,7 @@ OUT = ROOT / "_site"
 # published while PUBLISH_DOCS is False; only the password-protected notes of the newest KEEP_NOTES days are.
 PUBLISH_DOCS = False
 KEEP_NOTES = 3
+PINNED_NOTES = {"1213", "1213b"}   # stay published after their day drops out of the window
 
 # Sidebar order: (source, label, indent level). Pages not listed here are still built, just not in the nav.
 NAV = [
@@ -415,7 +416,7 @@ def published_notes() -> list[dict]:
         return notes
     day = lambda d: Path(d["src"]).stem[:4]
     keep = sorted({day(d) for d in notes})[-KEEP_NOTES:]
-    return [d for d in notes if day(d) in keep]
+    return [d for d in notes if day(d) in keep or Path(d["src"]).stem in PINNED_NOTES]
 
 
 def page_html(src, title, body, has_math, has_mermaid, footer, extra_js=""):
